@@ -1,0 +1,21 @@
+name: Feature request
+description: A new command, flag or behaviour.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The market question you are trying to answer, and why the current commands do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The command, flags and output you have in mind, if any.
+  - type: textarea
+    id: endpoint
+    attributes:
+      label: Yahoo Finance details
+      description: The Yahoo Finance page or web endpoint that has the data, if you know it. market-axi only reads, one request at a time, and never signs in to Yahoo; a request that needs a Yahoo account, a premium plan or a disguised client is out of scope.
