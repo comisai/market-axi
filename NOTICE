@@ -1,0 +1,12 @@
+market-axi
+Copyright (c) 2026 market-axi contributors. MIT License; see LICENSE.
+
+Runtime dependency: @toon-format/toon 4.4.0, MIT License.
+
+The endpoint knowledge follows public observation of Yahoo Finance's web
+pages and the open-source clients yahooquery, yfinance and yahoo-finance2.
+No code is copied from them.
+
+Yahoo and Yahoo Finance are trademarks of Yahoo. market-axi is not made,
+endorsed or supported by Yahoo. Yahoo's terms of service do not permit
+automated collection without its permission; use is the user's decision.
