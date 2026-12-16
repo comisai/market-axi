@@ -69,8 +69,9 @@ const CASES = [
     0,
     (d) =>
       ok(
-        rowsOf(d, 'markets').some((m) => m.symbol === '^GSPC'),
-        'no ^GSPC',
+        // Outside US trading hours Yahoo lists the S&P 500 future instead.
+        rowsOf(d, 'markets').some((m) => ['^GSPC', 'ES=F'].includes(m.symbol)),
+        'no ^GSPC or ES=F',
       ),
   ],
   [

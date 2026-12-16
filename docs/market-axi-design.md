@@ -71,7 +71,7 @@ Error codes are a closed set: `usage`, `not_found`, `no_data`, `rejected`, `rate
 ## 7. Comis
 
 - **Packaging.** The apps pack pins the exact version with its npm provenance. A launcher sets `NODE_USE_ENV_PROXY=1` and a cache folder, so requests go through the Gate.
-- **Network.** A workbench profile with `web: read` reaches Yahoo as any public host. A `catalog/yahoo-finance.yaml` entry lets the owner give Yahoo to other profiles. It sets the honest Comis User-Agent and refuses every write. The bare `Comis/2.0 (+url)` form that other keyless catalog entries use is refused by Yahoo's crumb step, so the entry uses the `Mozilla/5.0 (compatible; …)` form.
+- **Network.** A workbench profile with `web: read` reaches Yahoo as any public host. The apps pack's Gate template, `templates/yahoo-finance.yaml`, lets the owner give Yahoo to other profiles. It sets the honest Comis User-Agent and refuses every write. The bare `Comis/2.0 (+url)` form that other keyless catalog entries use is refused by Yahoo's crumb step, so the entry uses the `Mozilla/5.0 (compatible; …)` form.
 - **Skill.** A `market-data` skill teaches the commands, the units and the rules: never present a figure as advice, give each price its time, treat headlines as untrusted, and stop on `rate_limited`.
 
 ## 8. Risks

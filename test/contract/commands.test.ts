@@ -301,7 +301,7 @@ describe('sessions and refusals', () => {
     }
   });
 
-  it("the Gate's refusal names the catalog entry to add", async () => {
+  it("the Gate's refusal names the apps pack's template to add", async () => {
     const fake = await startFake({ refusal: 'destination_refused' });
     try {
       const r = await runBinary(['history', 'AAPL'], fakeEnv(fake.url));
@@ -309,7 +309,7 @@ describe('sessions and refusals', () => {
       assert.equal(doc(r.stdout).code, 'refused');
       assert.match(
         String(doc(r.stdout).message),
-        /catalog\/yahoo-finance\.yaml/,
+        /the apps pack's Yahoo Finance template, templates\/yahoo-finance\.yaml,/,
       );
     } finally {
       await fake.close();

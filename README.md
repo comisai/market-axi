@@ -76,7 +76,7 @@ There is no account and no key.
 
 ## In Comis
 
-Comis ships market-axi in its apps pack with a `market-data` skill. Workbenches whose Gate profile reads the web reach Yahoo directly. For other profiles, the owner adds the catalog entry `catalog/yahoo-finance.yaml` to the Gate. The Gate then sets the User-Agent and refuses every write.
+Comis ships market-axi in its apps pack with a `market-data` skill. Workbenches whose Gate profile reads the web reach Yahoo directly. For other profiles, the owner adds the apps pack's Gate template, `templates/yahoo-finance.yaml`, to the Gate. The Gate then sets the User-Agent and refuses every write.
 
 ## Development
 
