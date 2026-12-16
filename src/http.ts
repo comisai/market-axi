@@ -257,9 +257,9 @@ export class Client {
     if (!refusal) return undefined;
     const known: Record<string, string> = {
       destination_refused:
-        "The Gate does not let this workbench reach Yahoo Finance. Ask the owner to add catalog/yahoo-finance.yaml to the Gate's gate.yaml and list it in this workbench's profile.",
+        "The Gate does not let this workbench reach Yahoo Finance. Ask the owner to add the apps pack's Yahoo Finance template, templates/yahoo-finance.yaml, to the Gate's gate.yaml and list it in this workbench's profile.",
       service_not_connected:
-        'The Gate has no Yahoo Finance service for this workbench. Ask the owner to add catalog/yahoo-finance.yaml to the Gate.',
+        "The Gate has no Yahoo Finance service for this workbench. Ask the owner to add the apps pack's Yahoo Finance template, templates/yahoo-finance.yaml, to the Gate.",
     };
     return new AxiError(
       'refused',
