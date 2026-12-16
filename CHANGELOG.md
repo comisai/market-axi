@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+The bars of `history` keep a minor unit's own decimals: a London close of 125.2 pence is 1.252 pounds, not 1.25, so a chart shows a move of under a penny. `quote` and the other commands still show two.
+
 ## 0.1.2
 
 - Prices show the decimals Yahoo declares for the symbol: two for a share, four for a currency pair. Below one they keep four significant digits, so a very small price no longer shows as 0. Amounts per share show two decimals.
