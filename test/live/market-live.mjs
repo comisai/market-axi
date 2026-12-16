@@ -369,7 +369,15 @@ const CASES = [
     'screen actives',
     ['screen', 'most_actives', '--limit', '5'],
     0,
-    (d) => ok(rowsOf(d, 'quotes').length === 5, d.summary),
+    (d) => {
+      const prices = rowsOf(d, 'quotes').map((q) => q.price);
+      ok(prices.length === 5, d.summary);
+      ok(/^\d{4}-\d{2}-\d{2}T/.test(String(d.as_of)), `as_of ${d.as_of}`);
+      ok(
+        prices.every((p) => p < 1 || Number(p.toFixed(4)) === p),
+        `more than four decimals: ${prices}`,
+      );
+    },
   ],
   [
     'trending',

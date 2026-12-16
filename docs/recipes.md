@@ -46,6 +46,17 @@ market-axi screen day_gainers --limit 10
 market-axi news NVDA
 ```
 
+Candidates to look into, from a screen and never from memory, then compared in one request:
+
+```sh
+market-axi screen                                   # what each list holds
+market-axi screen most_actives --limit 15           # as_of says when
+market-axi quote AAPL MSFT --fields symbol,name,price,change_pct,volume,avg_volume,market_cap,year_low,year_high
+market-axi history AAPL --range 3mo --limit 5       # the period's change
+market-axi earnings AAPL                            # the next date
+market-axi news AAPL --limit 5
+```
+
 Options near the money for the next expiry, then a later one:
 
 ```sh
