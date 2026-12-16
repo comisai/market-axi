@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Prices show the decimals Yahoo declares for the symbol: two for a share, four for a currency pair. Below one they keep four significant digits, so a very small price no longer shows as 0. Amounts per share show two decimals.
+- `history` works its percents out from the exact closes, not the shown ones.
+- `screen` says when its figures are from (`as_of`), and the market's state when every row shares it. `--fields` takes `time`.
+
 ## 0.1.1
 
 The Gate refusal hint names the apps pack's Yahoo Finance template, `templates/yahoo-finance.yaml`, where Comis ships it, instead of a catalog file. The live suite's home case accepts the S&P 500 future, which Yahoo lists outside US trading hours.

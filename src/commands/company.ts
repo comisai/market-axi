@@ -13,6 +13,7 @@ import {
   money,
   num,
   obj,
+  perShare,
   round,
   str,
   utcDate,
@@ -104,7 +105,7 @@ export async function stats(input: CommandInput): Promise<string> {
   const d = obj(s.summaryDetail);
   const k = obj(s.defaultKeyStatistics);
   const f = obj(s.financialData);
-  const m = money(p.currency ?? d.currency);
+  const m = money(p.currency ?? d.currency, p.priceHint ?? d.priceHint);
   const reporting = str(f.financialCurrency) ?? m.currency;
   const sameCurrency = !reporting || reporting === m.currency;
   const doc: Row = {
@@ -136,11 +137,11 @@ export async function stats(input: CommandInput): Promise<string> {
     },
     per_share: {
       currency: reporting,
-      eps: num(k.trailingEps),
-      forward_eps: num(k.forwardEps),
-      book_value: num(k.bookValue),
-      revenue: num(f.revenuePerShare),
-      cash: num(f.totalCashPerShare),
+      eps: perShare(k.trailingEps),
+      forward_eps: perShare(k.forwardEps),
+      book_value: perShare(k.bookValue),
+      revenue: perShare(f.revenuePerShare),
+      cash: perShare(f.totalCashPerShare),
     },
     dividends: {
       rate: num(d.dividendRate),
@@ -313,8 +314,8 @@ export async function earnings(input: CommandInput): Promise<string> {
     .map(obj)
     .map((h) => ({
       quarter: str(obj(h.quarter).fmt) ?? utcDate(h.quarter),
-      eps_actual: num(h.epsActual),
-      eps_estimate: round(num(h.epsEstimate), 4),
+      eps_actual: perShare(h.epsActual),
+      eps_estimate: perShare(h.epsEstimate),
       surprise_pct: fractionPct(h.surprisePercent),
     }));
   const estimates = list(obj(s.earningsTrend).trend)
@@ -322,7 +323,7 @@ export async function earnings(input: CommandInput): Promise<string> {
     .map((t) => ({
       period: str(t.period),
       end: str(t.endDate),
-      eps_avg: round(num(obj(t.earningsEstimate).avg), 4),
+      eps_avg: perShare(obj(t.earningsEstimate).avg),
       revenue_avg: num(obj(t.revenueEstimate).avg),
       growth_pct: fractionPct(t.growth),
       analysts: num(obj(t.earningsEstimate).numberOfAnalysts),
@@ -335,9 +336,9 @@ export async function earnings(input: CommandInput): Promise<string> {
     next: {
       date: next.filter(Boolean).join(' to ') || null,
       estimated: cal.isEarningsDateEstimate === true,
-      eps_estimate: round(num(cal.earningsAverage), 4),
-      eps_low: num(cal.earningsLow),
-      eps_high: num(cal.earningsHigh),
+      eps_estimate: perShare(cal.earningsAverage),
+      eps_low: perShare(cal.earningsLow),
+      eps_high: perShare(cal.earningsHigh),
       revenue_estimate: num(cal.revenueAverage),
     },
     history,

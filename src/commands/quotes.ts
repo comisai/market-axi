@@ -8,9 +8,11 @@ import {
   localTime,
   major,
   money,
+  move,
   num,
   obj,
   pct,
+  perShare,
   round,
   str,
 } from '../values.ts';
@@ -65,7 +67,7 @@ const QUOTE_DEFAULT = ['symbol', 'price', 'change_pct', 'currency', 'time'];
 
 /** One v7 quote as a row. Prices are in the major currency unit. */
 export function quoteRow(q: Record<string, unknown>): Row {
-  const m = money(q.currency);
+  const m = money(q.currency, q.priceHint);
   const tz = q.exchangeTimezoneName;
   const financial = str(q.financialCurrency);
   // Yahoo divides the price by earnings even when they are in different
@@ -76,7 +78,7 @@ export function quoteRow(q: Record<string, unknown>): Row {
     symbol: str(q.symbol),
     name: str(q.shortName) ?? str(q.longName) ?? str(q.displayName),
     price: major(q.regularMarketPrice, m),
-    change: major(q.regularMarketChange, m),
+    change: move(q.regularMarketChange, m, q.regularMarketPrice),
     change_pct: pct(q.regularMarketChangePercent),
     currency: m.currency,
     time: localTime(q.regularMarketTime, tz),
@@ -94,7 +96,7 @@ export function quoteRow(q: Record<string, unknown>): Row {
     market_cap: num(q.marketCap),
     pe: sameCurrency ? round(num(q.trailingPE)) : null,
     forward_pe: sameCurrency ? round(num(q.forwardPE)) : null,
-    eps: num(q.epsTrailingTwelveMonths),
+    eps: perShare(q.epsTrailingTwelveMonths),
     eps_currency: financial ?? null,
     dividend_yield_pct: pct(q.dividendYield),
     year_low: major(q.fiftyTwoWeekLow, m),
@@ -241,14 +243,14 @@ async function marketRows(c: Client, region: string): Promise<Row[]> {
     );
   return result.map((item) => {
     const q = obj(item);
-    const m = money(q.currency);
+    const m = money(q.currency, q.priceHint);
     return {
       symbol: str(q.symbol),
       name: str(q.shortName) ?? str(q.longName),
       price: major(q.regularMarketPrice, m),
       change_pct: pct(q.regularMarketChangePercent),
       time: localTime(q.regularMarketTime, q.exchangeTimezoneName),
-      change: major(q.regularMarketChange, m),
+      change: move(q.regularMarketChange, m, q.regularMarketPrice),
       currency: m.currency,
       state: str(q.marketState),
       exchange: str(q.fullExchangeName) ?? str(q.exchange),

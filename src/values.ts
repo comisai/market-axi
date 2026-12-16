@@ -43,8 +43,7 @@ export function round(value: number | null, digits = 2): number | null {
 }
 
 /** A price-like number with at most `digits` decimals, without float noise. */
-export function price(value: number | null, digits = 4): number | null {
-  if (value === null) return null;
+function price(value: number, digits: number): number {
   return Number(value.toFixed(digits));
 }
 
@@ -76,23 +75,63 @@ export interface Money {
   currency: string | null;
   /** Divide a price by this to reach the major unit: 100 or 1. */
   divisor: number;
+  /** Decimals a price of one or more shows in the major unit. */
+  digits: number;
   /** Yahoo's own code, when it differs from `currency`. */
   quoted?: string;
 }
 
-export function money(currency: unknown): Money {
+/**
+ * The currency of a price and the decimals it shows: those Yahoo declares for
+ * the symbol in `priceHint` (2 for a share, 4 for a currency pair), or 2. The
+ * hint of a price in a minor unit counts that unit's decimals, so it is not
+ * used for the major one.
+ */
+export function money(currency: unknown, hint?: unknown): Money {
   const code = str(currency);
-  if (!code) return { currency: null, divisor: 1 };
+  const declared = num(hint);
+  const digits =
+    declared !== null &&
+    Number.isInteger(declared) &&
+    declared >= 0 &&
+    declared <= 8
+      ? declared
+      : 2;
+  if (!code) return { currency: null, divisor: 1, digits };
   const major = MINOR_UNITS[code];
   return major
-    ? { currency: major, divisor: 100, quoted: code }
-    : { currency: code, divisor: 1 };
+    ? { currency: major, divisor: 100, digits: 2, quoted: code }
+    : { currency: code, divisor: 1, digits };
 }
 
-/** A price in the major unit. */
-export function major(value: unknown, m: Money, digits = 4): number | null {
+/** Decimals for a price: its usual ones, and below one at least four significant digits, so a small price never shows as 0. */
+function decimals(value: number, m: Money): number {
+  const size = Math.abs(value);
+  if (size === 0 || size >= 1) return m.digits;
+  return Math.min(20, Math.max(m.digits, 3 - Math.floor(Math.log10(size))));
+}
+
+/** A price in the major unit, with its usual decimals unless `digits` is given. */
+export function major(
+  value: unknown,
+  m: Money,
+  digits?: number,
+): number | null {
   const v = num(value);
-  return v === null ? null : price(v / m.divisor, digits);
+  if (v === null) return null;
+  const inMajor = v / m.divisor;
+  return price(inMajor, digits ?? decimals(inMajor, m));
+}
+
+/** An amount per share, such as earnings, in its own major currency: two decimals, or four significant digits below one. */
+export function perShare(value: unknown): number | null {
+  return major(value, { currency: null, divisor: 1, digits: 2 });
+}
+
+/** A price's move in the major unit, with the decimals of the price itself. */
+export function move(value: unknown, m: Money, of: unknown): number | null {
+  const at = num(of);
+  return major(value, m, at === null ? m.digits : decimals(at / m.divisor, m));
 }
 
 const PARTS = new Map<string, Intl.DateTimeFormat>();

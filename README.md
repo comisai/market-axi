@@ -11,6 +11,7 @@ A read-only command-line tool that lets AI agents read market data from Yahoo Fi
 - **It stops when told to.** On a 429 it stops, saves how long to wait, and every later command of that kind refuses at once with the wait in seconds.
 - **It keeps its session.** The cookie and crumb Yahoo issues are needed only for quotes, summaries and options. They are fetched once and kept in `$XDG_CACHE_HOME/market-axi/session.json` (owner-only). A stale crumb is renewed once.
 - **It shows units plainly.** Prices Yahoo sends in a minor unit (London pence `GBp`, Johannesburg cents `ZAc`, Tel Aviv agorot `ILA`) are shown in the major unit, and the answer says so. Times are each exchange's local time with its offset. A P/E that divides a price in one currency by earnings in another is left out, and the answer says why.
+- **It shows usual decimals.** A price shows the decimals Yahoo declares for its symbol, so a share shows two and a currency pair four. A price below one keeps four significant digits.
 - **It names what is missing.** When Yahoo returns an empty series, the answer lists it instead of printing blanks.
 
 ## Install
@@ -57,7 +58,7 @@ source: "Yahoo Finance, unofficial; not affiliated with Yahoo. Information, not 
 quotes[3]{symbol,price,change_pct,currency,time}:
   AAPL,327.68,-1.5,USD,"2026-12-15T16:00-05:00"
   TEVA.TA,133.3,4.3,ILS,"2026-12-15T17:25+02:00"
-  VOD.L,1.2025,0.42,GBP,"2026-12-15T17:15+00:00"
+  VOD.L,1.2,0.42,GBP,"2026-12-15T17:15+00:00"
 help[3]:
   - Run `market-axi history AAPL --range 1y` for its price history
   - Run `market-axi stats AAPL` for valuation and key figures

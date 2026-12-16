@@ -39,10 +39,68 @@ describe('commands against the fake Yahoo', () => {
     );
     assert.equal(byS['TEVA.TA']?.price, 133.3);
     assert.equal(byS['TEVA.TA']?.currency, 'ILS');
-    assert.equal(byS['VOD.L']?.price, 1.2025);
+    assert.equal(byS['VOD.L']?.price, 1.2);
     assert.equal(byS.AAPL?.price, 327.68);
     assert.match(String(byS.AAPL?.time), /^2026-12-15T16:00-05:00$/);
     assert.match(String(d.delayed), /15 min/);
+  });
+
+  it('quote shows each price with its usual decimals, and a tiny one whole', async () => {
+    const r = await run(
+      'quote',
+      'EXAMPLE',
+      'XAAXBB=X',
+      'TINY-USD',
+      '--fields',
+      'symbol,price,change,year_low,year_high',
+    );
+    assert.equal(r.code, 0, r.stdout);
+    assert.deepEqual(rows(r.stdout, 'quotes'), [
+      {
+        symbol: 'EXAMPLE',
+        price: 290.83,
+        change: 0.74,
+        year_low: 201.12,
+        year_high: 300.99,
+      },
+      {
+        symbol: 'XAAXBB=X',
+        price: 3.386,
+        change: -0.0029,
+        year_low: null,
+        year_high: null,
+      },
+      {
+        symbol: 'TINY-USD',
+        price: 0.00000303,
+        change: -0.00000011,
+        year_low: null,
+        year_high: null,
+      },
+    ]);
+  });
+
+  it('history shows usual decimals and works its percents out from the exact closes', async () => {
+    const r = await run(
+      'history',
+      'EXAMPLE',
+      '--fields',
+      'date,close,high,low,change_pct,adj_close',
+    );
+    assert.equal(r.code, 0, r.stdout);
+    const d = doc(r.stdout);
+    // 2.0349 / 1.9951, not 2.03 / 2.00.
+    assert.equal(d.period_change_pct, 1.99);
+    assert.equal(d.last_close, 2.03);
+    assert.equal(d.high, 2.06);
+    assert.deepEqual(
+      rows(r.stdout, 'bars').map((b) => [b.close, b.change_pct, b.adj_close]),
+      [
+        [2, 0.49, 1.9877],
+        [2.02, 0.51, 1.9988],
+        [2.03, 0.98, 2.0349],
+      ],
+    );
   });
 
   it('leaves out a P/E that divides a price by earnings in another currency', async () => {
@@ -151,6 +209,20 @@ describe('commands against the fake Yahoo', () => {
     assert.match(String(doc(r.stdout).message), /delisted/);
   });
 
+  it('shows amounts per share with two decimals', async () => {
+    const s = doc((await run('stats', 'AAPL')).stdout);
+    const per = s.per_share as Record<string, unknown>;
+    assert.equal(per.forward_eps, 10.57);
+    assert.equal(per.book_value, 7.71);
+    assert.equal(per.cash, 3.9);
+    const e = doc((await run('earnings', 'AAPL')).stdout);
+    assert.equal((e.next as Record<string, unknown>).eps_estimate, 2.92);
+    const history = e.history as Record<string, unknown>[];
+    assert.equal(history[0]?.eps_estimate, 2.67);
+    const estimates = e.estimates as Record<string, unknown>[];
+    assert.equal(estimates[0]?.eps_avg, 2.92);
+  });
+
   it('financials fills total revenue from the statement history and names what is missing', async () => {
     const r = await run('financials', 'AAPL');
     assert.equal(r.code, 0, r.stdout);
@@ -201,6 +273,19 @@ describe('commands against the fake Yahoo', () => {
       String(doc(r.stdout).summary),
       /of \d+ matches in Day Gainers/,
     );
+  });
+
+  it('a screen says when its figures are from, and can show each time', async () => {
+    const r = await run(
+      'screen',
+      'day_gainers',
+      '--fields',
+      'symbol,price,time',
+    );
+    const d = doc(r.stdout);
+    assert.equal(d.as_of, '2026-12-15T16:00-05:00');
+    assert.equal(d.state, 'REGULAR');
+    assert.match(String(rows(r.stdout, 'quotes')[0]?.time), /^2026-12-15T/);
   });
 
   it('trending prices each symbol', async () => {

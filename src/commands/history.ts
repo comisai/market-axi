@@ -78,6 +78,9 @@ export interface Chart {
   money: Money;
   zone: unknown;
   bars: Row[];
+  /** The whole period's change, from the close before it when Yahoo gives one. */
+  change_pct: number | null;
+  from_before: boolean;
   /** Bars Yahoo sent without a closing price, left out. */
   blank: number;
   dividends: Row[];
@@ -126,41 +129,47 @@ export async function chart(c: Client, ask: ChartAsk): Promise<Chart> {
       'shape_changed',
       "Yahoo's chart answer has no metadata. Its interface may have changed; run `market-axi check`.",
     );
-  const m = money(meta.currency);
+  const m = money(meta.currency, meta.priceHint);
   const zone = meta.exchangeTimezoneName;
   const intraday = INTRADAY.has(ask.interval);
   const stamps = list(result.timestamp);
   const q = obj(list(obj(result.indicators).quote)[0]);
   const adj = obj(list(obj(result.indicators).adjclose)[0]).adjclose;
   const bars: Row[] = [];
+  // Percents are worked out from the closes Yahoo sent, not the shown ones.
+  const closes: number[] = [];
   let blank = 0;
   stamps.forEach((t, i) => {
     const at = (k: string) => list(q[k])[i];
-    const close = major(at('close'), m);
-    if (close === null) {
+    const exact = num(at('close'));
+    if (exact === null) {
       blank++;
       return;
     }
     const date = intraday ? localTime(t, zone) : localDate(t, zone);
     if (!intraday && date && ask.from && date < ask.from) return;
     if (!intraday && date && ask.to && date > ask.to) return;
+    closes.push(exact);
     bars.push({
       date,
-      close,
+      close: major(exact, m),
       volume: num(at('volume')),
       open: major(at('open'), m),
       high: major(at('high'), m),
       low: major(at('low'), m),
-      adj_close: major(list(adj)[i], m),
+      adj_close: major(list(adj)[i], m, 4),
     });
   });
-  let previous = ask.range ? major(meta.chartPreviousClose, m) : null;
-  for (const bar of bars) {
-    const close = bar.close as number;
+  const before = ask.range ? num(meta.chartPreviousClose) : null;
+  let previous = before;
+  bars.forEach((bar, i) => {
+    const close = closes[i] as number;
     bar.change_pct =
       previous === null ? null : round((close / previous - 1) * 100);
     previous = close;
-  }
+  });
+  const start = before ?? closes[0];
+  const end = closes.at(-1);
   const events = obj(result.events);
   const dividends = Object.values(obj(events.dividends)).map((d) => {
     const e = obj(d);
@@ -180,7 +189,20 @@ export async function chart(c: Client, ask: ChartAsk): Promise<Chart> {
       ratio: str(e.splitRatio) ?? `${num(e.numerator)}:${num(e.denominator)}`,
     };
   });
-  return { meta, money: m, zone, bars, blank, dividends, splits };
+  return {
+    meta,
+    money: m,
+    zone,
+    bars,
+    change_pct:
+      start !== undefined && end !== undefined
+        ? round((end / start - 1) * 100)
+        : null,
+    from_before: before !== null,
+    blank,
+    dividends,
+    splits,
+  };
 }
 
 function extreme(
@@ -229,8 +251,6 @@ export async function history(input: CommandInput): Promise<string> {
   const { meta, bars } = ch;
   const first = bars[0];
   const last = bars.at(-1);
-  const base = !from && !to ? major(meta.chartPreviousClose, ch.money) : null;
-  const startClose = base ?? (first?.close as number | undefined) ?? null;
   const head: Row = {
     symbol,
     name: str(meta.longName) ?? str(meta.shortName),
@@ -249,14 +269,10 @@ export async function history(input: CommandInput): Promise<string> {
           first: first.date,
           last: last.date,
           last_close: last.close,
-          period_change_pct:
-            startClose !== null
-              ? round(((last.close as number) / startClose - 1) * 100)
-              : null,
-          period_base:
-            base !== null
-              ? 'the close before the first bar'
-              : 'the first close',
+          period_change_pct: ch.change_pct,
+          period_base: ch.from_before
+            ? 'the close before the first bar'
+            : 'the first close',
           high: extreme(bars, 'high', Math.max),
           low: extreme(bars, 'low', Math.min),
         }

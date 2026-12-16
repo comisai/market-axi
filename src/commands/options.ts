@@ -85,7 +85,7 @@ export async function options(input: CommandInput): Promise<string> {
       result = obj(list(obj(obj(await ask(chosen)).optionChain).result)[0]);
   }
   const quote = obj(result.quote);
-  const m = money(quote.currency);
+  const m = money(quote.currency, quote.priceHint);
   const underlying = major(quote.regularMarketPrice, m);
   const chain = obj(list(result.options)[0]);
   const rowsOf = (kind: 'calls' | 'puts'): Row[] =>

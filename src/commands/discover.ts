@@ -3,7 +3,16 @@
 
 import type { CommandInput } from '../cli/table.ts';
 import { AxiError, usage } from '../errors.ts';
-import { list, major, money, num, obj, pct, str } from '../values.ts';
+import {
+  list,
+  localTime,
+  major,
+  money,
+  num,
+  obj,
+  pct,
+  str,
+} from '../values.ts';
 import {
   client,
   columnsFlag,
@@ -187,21 +196,31 @@ export async function screen(input: CommandInput): Promise<string> {
       'shape_changed',
       "Yahoo's screen answer has no quote list. Its interface may have changed; run `market-axi check`.",
     );
-  const rows = list(result.quotes)
-    .map(obj)
-    .map((q) => {
-      const m = money(q.currency);
-      return {
-        symbol: str(q.symbol),
-        name: str(q.shortName) ?? str(q.longName),
-        price: major(q.regularMarketPrice, m),
-        change_pct: pct(q.regularMarketChangePercent),
-        volume: num(q.regularMarketVolume),
-        currency: m.currency,
-        market_cap: num(q.marketCap),
-        exchange: str(q.fullExchangeName) ?? str(q.exchange),
-      };
-    });
+  const found = list(result.quotes).map(obj);
+  const rows = found.map((q) => {
+    const m = money(q.currency, q.priceHint);
+    return {
+      symbol: str(q.symbol),
+      name: str(q.shortName) ?? str(q.longName),
+      price: major(q.regularMarketPrice, m),
+      change_pct: pct(q.regularMarketChangePercent),
+      volume: num(q.regularMarketVolume),
+      currency: m.currency,
+      market_cap: num(q.marketCap),
+      exchange: str(q.fullExchangeName) ?? str(q.exchange),
+      time: localTime(q.regularMarketTime, q.exchangeTimezoneName),
+    };
+  });
+  // The screen's own moment: its latest quote, and the market's state when
+  // every quote shares it.
+  const latest = found.reduce<Record<string, unknown> | undefined>(
+    (a, q) =>
+      (num(q.regularMarketTime) ?? 0) > (num(a?.regularMarketTime) ?? 0)
+        ? q
+        : a,
+    undefined,
+  );
+  const states = new Set(found.map((q) => str(q.marketState)));
   const total = num(result.total) ?? rows.length;
   return listOutput({
     key: 'quotes',
@@ -209,6 +228,17 @@ export async function screen(input: CommandInput): Promise<string> {
     head: {
       screen: id,
       about: str(result.description),
+      ...(latest
+        ? {
+            as_of: localTime(
+              latest.regularMarketTime,
+              latest.exchangeTimezoneName,
+            ),
+          }
+        : {}),
+      ...(states.size === 1 && !states.has(undefined)
+        ? { state: [...states][0] }
+        : {}),
       source: SOURCE,
     },
     rows,
@@ -224,6 +254,7 @@ export async function screen(input: CommandInput): Promise<string> {
         'currency',
         'market_cap',
         'exchange',
+        'time',
       ],
     ),
     help: [
