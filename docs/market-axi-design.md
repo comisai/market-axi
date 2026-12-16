@@ -45,7 +45,7 @@ Not used: the POST calendars (`/v1/finance/visualization`: the earnings calendar
 
 - `{raw, fmt}` wrappers are unwrapped. `{}` and `{raw: 0, fmt: null}` mean missing.
 - Minor units (`GBp`, `GBX`, `ZAc`, `ZAC`, `ILA`) are divided by 100 into the major unit, and the answer says which symbols were converted. Market capitalization already comes in the major unit.
-- A price shows the decimals Yahoo declares for its symbol in `priceHint` (2 for a share, 4 for a currency pair), or 2 when it declares none or the price was converted from a minor unit. Below one it keeps at least four significant digits. A move shows the decimals of its price. Amounts per share show two decimals; dividends keep up to six and `adj_close` four. Percents are worked out from the exact closes.
+- A price shows the decimals Yahoo declares for its symbol in `priceHint` (2 for a share, 4 for a currency pair), or 2 when it declares none or the price was converted from a minor unit. Below one it keeps at least four significant digits. A move shows the decimals of its price. Amounts per share show two decimals; dividends keep up to six and `adj_close` four. A bar of `history` converted from a minor unit keeps that unit's two decimals as well, so 125.2 pence is 1.252 pounds. Percents are worked out from the exact closes.
 - A screen carries the time of its latest quote (`as_of`).
 - Percent units differ: v7 quote sends percents, quoteSummary sends fractions. Both print as percents with two decimals.
 - Times print in the exchange's zone with its offset (`2026-12-15T16:00-05:00`). Daily bars print the exchange's calendar date. Option expiries and other dates Yahoo stamps at 00:00 UTC print as UTC dates.

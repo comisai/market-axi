@@ -157,6 +157,21 @@ describe('commands against the fake Yahoo', () => {
     }
   });
 
+  // Two decimals of a pound hide moves of under a penny: 125.2p and 125.4p
+  // would both be 1.25, and a chart of them flat.
+  it("history keeps a minor unit's own decimals, so a small move is never lost", async () => {
+    const r = await run('history', 'EXAMPLE.L');
+    assert.equal(r.code, 0, r.stdout);
+    const d = doc(r.stdout);
+    assert.equal(d.currency, 'GBP');
+    assert.equal(d.last_close, 1.254);
+    assert.equal(d.high, 1.258);
+    assert.deepEqual(
+      rows(r.stdout, 'bars').map((b) => b.close),
+      [1.25, 1.252, 1.254],
+    );
+  });
+
   it('history of a Tel Aviv stock is in shekels, with the conversion stated', async () => {
     const r = await run('history', 'TEVA.TA', '--limit', '2');
     const d = doc(r.stdout);

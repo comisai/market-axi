@@ -123,6 +123,14 @@ export function major(
   return price(inMajor, digits ?? decimals(inMajor, m));
 }
 
+/** A bar's price: one converted from a minor unit keeps that unit's two decimals, so a move of under a penny stays in the series. */
+export function barPrice(value: unknown, m: Money): number | null {
+  const v = num(value);
+  if (v === null) return null;
+  const inMajor = v / m.divisor;
+  return price(inMajor, Math.max(decimals(inMajor, m), m.quoted ? 4 : 0));
+}
+
 /** An amount per share, such as earnings, in its own major currency: two decimals, or four significant digits below one. */
 export function perShare(value: unknown): number | null {
   return major(value, { currency: null, divisor: 1, digits: 2 });

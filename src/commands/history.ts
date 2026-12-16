@@ -6,6 +6,7 @@ import { AxiError, usage } from '../errors.ts';
 import type { Client } from '../http.ts';
 import { exportFile, exportOptions } from '../output/export.ts';
 import {
+  barPrice,
   isoDate,
   list,
   localDate,
@@ -152,11 +153,11 @@ export async function chart(c: Client, ask: ChartAsk): Promise<Chart> {
     closes.push(exact);
     bars.push({
       date,
-      close: major(exact, m),
+      close: barPrice(exact, m),
       volume: num(at('volume')),
-      open: major(at('open'), m),
-      high: major(at('high'), m),
-      low: major(at('low'), m),
+      open: barPrice(at('open'), m),
+      high: barPrice(at('high'), m),
+      low: barPrice(at('low'), m),
       adj_close: major(list(adj)[i], m, 4),
     });
   });
